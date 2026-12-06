@@ -129,6 +129,99 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # ===== cheesecave-12 · 含水联引双写 / 乙案凭证 / 复核附页 =====
+    from services import curds_svc, presses_svc, water_sync
+
+    def _water_error(exc: Exception):
+        if isinstance(exc, water_sync.WaterSyncError):
+            return json_bytes(exc.payload(), exc.http_status) + (None, None, None)
+        return json_bytes({"error": str(exc), "code": "CC-WATER-BAD-REQUEST"}, 400) + (None, None, None)
+
+    if method == "GET" and path == "/api/gate/water-sync":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(gate.water_sync_gate()) + (None, None, None)
+
+    if method == "GET" and path == "/api/curds/water-reconcile":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(curds_svc.water_reconcile()) + (None, None, None)
+
+    if method == "GET" and path == "/api/curds/water-vouchers":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": curds_svc.list_water_vouchers(req.query.get("status") or None)}) + (None, None, None)
+
+    if method == "GET" and path == "/api/curds/target-archive":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": curds_svc.list_target_archive()}) + (None, None, None)
+
+    if method == "GET" and path == "/api/presses/target-readiness":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": presses_svc.list_target_readiness()}) + (None, None, None)
+
+    if method == "POST":
+        wparts = [p for p in path.strip("/").split("/") if p]
+        # /api/curds/{id}/water —— 凝乳改水唯一正式写口（甲案同事务双写）
+        if len(wparts) == 4 and wparts[0] == "api" and wparts[1] == "curds" and wparts[3] == "water":
+            try:
+                u = require_write(req)
+            except PermissionError as e:
+                return json_bytes({"error": str(e)}, 403) + (None, None, None)
+            try:
+                cid = int(wparts[2])
+                out = curds_svc.set_water(
+                    cid, (body or {}).get("water_pct"), u["username"],
+                    base_rev=(body or {}).get("base_rev"),
+                    mode=(body or {}).get("mode") or "atomic",
+                    idempotency_key=(body or {}).get("idempotency_key"),
+                )
+            except Exception as e:
+                return _water_error(e)
+            return json_bytes({"ok": True, **out}) + (None, None, None)
+
+        # /api/curds/{id}/water-voucher —— 乙案旁路凭证（正式零改）
+        if len(wparts) == 4 and wparts[0] == "api" and wparts[1] == "curds" and wparts[3] == "water-voucher":
+            try:
+                u = require_write(req)
+            except PermissionError as e:
+                return json_bytes({"error": str(e)}, 403) + (None, None, None)
+            try:
+                cid = int(wparts[2])
+                out = curds_svc.create_water_voucher(
+                    cid, (body or {}).get("water_pct"), u["username"],
+                    reason=str((body or {}).get("reason") or ""),
+                    idempotency_key=(body or {}).get("idempotency_key"),
+                )
+            except Exception as e:
+                return _water_error(e)
+            return json_bytes({"ok": True, **out}) + (None, None, None)
+
+        # /api/curds/vouchers/{vid}/promote —— 乙案升正（双写新目标 + 旧目标归档）
+        if len(wparts) == 5 and wparts[0] == "api" and wparts[1] == "curds" and wparts[2] == "vouchers" and wparts[4] == "promote":
+            try:
+                u = require_write(req)
+            except PermissionError as e:
+                return json_bytes({"error": str(e)}, 403) + (None, None, None)
+            try:
+                vid = int(wparts[3])
+                out = curds_svc.promote_water_voucher(vid, u["username"])
+            except Exception as e:
+                return _water_error(e)
+            return json_bytes({"ok": True, **out}) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"

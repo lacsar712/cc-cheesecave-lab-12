@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>奶酪成熟窖 · 含水联引复核附页</title>
+  <link rel="stylesheet" href="/static/css/cheesecave.css" />
+</head>
+<body>
+  <div class="page-main main-pad">
+
+    <header>
+      <h1>复核附页 · 含水目标账实对账核联引</h1>
+      <p class="muted">凝乳切割（curd_cut.water_pct）↔ 压榨成型（press_form.target_water_pct）跨表双写核对 · 甲案回滚 / 乙案凭证升正 / 旧目标只读归档</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>总闸判定（cave_gate.water_sync_gate）</h2>
+        <div class="row">
+          <button type="button" id="btn-review-refresh">重新核对</button>
+          <a class="btn-secondary" href="/curds.html" style="text-decoration:none;padding:8px 12px;border-radius:8px">返回凝乳切割改水</a>
+        </div>
+      </div>
+      <div id="review-progress" class="water-progress wp-idle">
+        <div class="wp-track"><div class="wp-fill" style="width:0%"></div></div>
+        <div class="wp-meta"><span class="code-chip code-muted">未判定</span><span class="wp-text">加载联引对账…</span></div>
+      </div>
+      <p id="review-summary" class="section-sub"></p>
+      <div id="review-counts"></div>
+      <div id="review-surfaces"></div>
+    </section>
+
+    <section class="card">
+      <h2>联引 findings（按面分列 · 同码）</h2>
+      <div id="review-findings" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>凝乳批对账明细</h2>
+      <div id="review-curds" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>压榨目标引用明细（presses_svc 投影）</h2>
+      <div id="review-presses" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>改水凭证（乙案）与升正</h2></div>
+      <div id="review-vouchers" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>旧目标只读归档（press_target_archive）</h2>
+      <div id="review-archive" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+  </div>
+
+  <nav class="nav-bottom"><span class="brand">奶酪成熟窖</span><a href="/milks.html">鲜奶收罐</a><a href="/curds.html">凝乳切割</a><a href="/presses.html">压榨成型</a><a href="/brines.html">盐渍</a><a href="/racks.html">上架入窖</a><a href="/flips.html">翻转巡检</a><a href="/ripenings.html">成熟终点</a><a href="/crates.html">出窖封箱</a><a href="/review.html" class="review-nav active">复核附页</a><button type="button" id="btn-logout">退出登录</button></nav>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/review.js"></script>
+</body>
+</html>

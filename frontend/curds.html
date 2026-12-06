@@ -10,14 +10,103 @@
   <div class="page-main main-pad">
 
     <header>
-      <h1>凝乳切割</h1>
+      <h1>凝乳切割 · 含水联引</h1>
       <p class="muted">鲜奶收罐 → 凝乳切割 → 压榨成型 → 盐渍 → 上架入窖 → 翻转巡检 → 成熟终点 → 出窖封箱</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- 含水联引进度条：与列表行、凝乳详情共用同一稳定 code -->
+    <section class="card water-card">
+      <div class="card-head">
+        <h2>含水联引进度（凝乳含水 ↔ 压榨目标引用）</h2>
+        <button type="button" id="btn-water-refresh" class="btn-secondary">刷新对账</button>
+      </div>
+      <div id="water-progress" class="water-progress wp-idle">
+        <div class="wp-track"><div class="wp-fill" style="width:0%"></div></div>
+        <div class="wp-meta"><span class="code-chip code-muted">未判定</span><span class="wp-text">加载对账…</span></div>
+      </div>
+      <p id="water-summary" class="section-sub"></p>
+    </section>
+
+    <!-- 凝乳含水台账列表：每行是跨表实时对账结果，无半改状态 -->
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
-      <div id="data-table"></div>
+      <div class="card-head">
+        <h2>凝乳含水台账（列表无半改 · 同码拒写）</h2>
+        <div class="row">
+          <label class="inline-label">筛选
+            <select id="water-filter">
+              <option value="all">全部凝乳</option>
+              <option value="red">仅红项</option>
+              <option value="pending">凭证待升正</option>
+            </select>
+          </label>
+          <button type="button" id="btn-refresh">刷新在仓数据</button>
+        </div>
+      </div>
+      <div id="water-table" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- 凝乳详情：持久化缺刷拒因 / 同码 -->
+    <section class="card">
+      <div class="card-head"><h2>凝乳详情 · 拒写留码</h2><span class="muted">点击台账行「详情」</span></div>
+      <div id="curd-detail" class="curd-detail">
+        <div class="detail-item" style="grid-column:1/-1"><span class="v muted">选择上方台账中的凝乳批，查看正式含水、版本、落库拒写码与拒因、联引目标明细。</span></div>
+      </div>
+    </section>
+
+    <!-- 改水唯一正式写口：甲案同事务双写 / 乙案旁路凭证 -->
+    <section class="card">
+      <h2>凝乳改水（唯一正式写口）</h2>
+      <p class="section-sub">
+        甲案（默认）：单事务写凝乳含水并刷新全部在役压榨目标引用；缺刷则整笔回滚、正式含水零改，缺刷码
+        <code>CC-WATER-REFRESH-MISSING</code> 落详情与台账。
+        乙案：把改水意图物化为旁路凭证（正式零改），升正后同事务双写新目标集合，旧目标进只读归档。
+      </p>
+      <form id="water-form" class="grid-form" data-write-only>
+        <label>凝乳记录
+          <select name="curd_id" id="water-curd-select" required></select>
+        </label>
+        <label>新含水 %
+          <input name="water_pct" id="water-pct" type="number" step="0.1" min="0" max="100" required placeholder="如 66.5" />
+        </label>
+        <label>基线版本 base_rev
+          <input name="base_rev" id="water-base-rev" type="number" step="1" min="0" placeholder="自动取当前 water_rev" />
+        </label>
+        <label>乙案事由（可选）
+          <input name="reason" id="water-reason" type="text" maxlength="200" placeholder="如：目标引用暂缺，先走旁路凭证" />
+        </label>
+        <div class="water-actions">
+          <button type="submit" id="btn-water-atomic">甲案 · 同事务改水并刷新压榨目标</button>
+          <button type="button" id="btn-water-voucher" class="btn-secondary">乙案 · 物化旁路凭证（正式零改）</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 页内账实对账摘要 + 复核附页入口 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>含水目标账实对账 · 跨表双写</h2>
+        <a class="review-link" href="/review.html">复核附页核联引 →</a>
+      </div>
+      <div id="reconcile-box"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- 乙案凭证列表与升正 -->
+    <section class="card">
+      <div class="card-head"><h2>改水凭证（乙案旁路 · 待升正 / 已升正）</h2><button type="button" id="btn-voucher-refresh" class="btn-secondary">刷新凭证</button></div>
+      <div id="voucher-box" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- 旧目标只读归档 -->
+    <section class="card">
+      <h2>压榨旧目标只读归档</h2>
+      <div id="archive-box" class="table-scroll"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>在仓数据（原始台账）</h2></div>
+      <div id="data-table" class="table-scroll"></div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>
@@ -48,7 +137,7 @@
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
-  <nav class="nav-bottom"><span class="brand">奶酪成熟窖</span><a href="/milks.html">鲜奶收罐</a><a href="/curds.html" class="active">凝乳切割</a><a href="/presses.html">压榨成型</a><a href="/brines.html">盐渍</a><a href="/racks.html">上架入窖</a><a href="/flips.html">翻转巡检</a><a href="/ripenings.html">成熟终点</a><a href="/crates.html">出窖封箱</a><button type="button" id="btn-logout">退出登录</button></nav>
+  <nav class="nav-bottom"><span class="brand">奶酪成熟窖</span><a href="/milks.html">鲜奶收罐</a><a href="/curds.html" class="active">凝乳切割</a><a href="/presses.html">压榨成型</a><a href="/brines.html">盐渍</a><a href="/racks.html">上架入窖</a><a href="/flips.html">翻转巡检</a><a href="/ripenings.html">成熟终点</a><a href="/crates.html">出窖封箱</a><a href="/review.html" class="review-nav">复核附页</a><button type="button" id="btn-logout">退出登录</button></nav>
   <script src="/static/js/common.js"></script>
   <script src="/static/js/pages/curds.js"></script>
 </body>

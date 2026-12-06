@@ -1,25 +1,30 @@
 /* 奶酪成熟窖 */
 :root{
   --bg:#f4efe6;--panel:#fffaf3;--accent:#8a6a45;--text:#2c241c;--muted:#7a6a58;--line:#d9cdb8;
+  --ok:#5d7a3a;--warn:#c07a3c;--err:#9a3b32;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
 .muted{color:var(--muted)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
-.card-head{display:flex;justify-content:space-between;align-items:center}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 input,button,select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#00000022;color:var(--text)}
 button{cursor:pointer;background:var(--accent);color:#1a120c;border:none;font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.btn-secondary,.btn-secondary{background:#e7dcc8;color:var(--text);border:1px solid var(--accent);text-decoration:none;display:inline-block}
+button.btn-mini{padding:4px 10px;font-size:12px;border-radius:7px}
+button.btn-danger-ghost{background:transparent;border:1px solid var(--err);color:var(--err)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
-.flash{padding:8px 10px;border-radius:8px;background:#00000033;margin:8px 0}
-.flash.err{background:#5a2a2a88}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.flash{padding:8px 10px;border-radius:8px;background:#00000033;margin:8px 0;white-space:pre-wrap}
+.flash.err{background:#5a2a2a88;color:#ffe9e4}
 .hidden{display:none}
 .mono{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
-.chip.ok{border-color:var(--accent);color:var(--accent)}
-.chip.warn{border-color:#d08a5a;color:#d08a5a}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
 .login-shell{min-height:100vh;display:grid!important;grid-template-columns:1fr!important;place-items:center}
 .login-card{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
 .login-card h1{margin:0 0 8px;font-size:1.55rem}
@@ -29,6 +34,53 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .nav-bottom{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);z-index:5}
 .nav-bottom a{padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:12px}
 .nav-bottom a.active{border-color:var(--accent);color:var(--accent)}
+.nav-bottom a.review-nav{border-color:var(--accent);color:var(--accent);font-weight:700}
 .main-pad{padding-bottom:72px}
 .brand{font-weight:700;color:var(--accent);margin-right:8px}
 
+/* ===== cheesecave-12 · 含水联引同码 UI ===== */
+.table-scroll{overflow-x:auto}
+.table-scroll table{min-width:720px}
+.water-progress{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf8}
+.wp-track{height:10px;border-radius:999px;background:#00000014;overflow:hidden}
+.wp-fill{height:100%;border-radius:999px;background:var(--muted);transition:width .35s ease}
+.wp-ok .wp-fill{background:var(--ok)}
+.wp-warn .wp-fill{background:var(--warn)}
+.wp-err .wp-fill{background:var(--err)}
+.wp-idle .wp-fill{background:var(--line)}
+.wp-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.wp-text{font-size:13px;color:var(--text);flex:1;min-width:200px}
+.code-chip{display:inline-flex;align-items:baseline;gap:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:#fff}
+.code-chip b{font-weight:700}
+.code-chip code{font-family:ui-monospace,Consolas,monospace;font-size:11px;opacity:.85}
+.code-ok{border-color:var(--ok);color:var(--ok);background:#eef3e6}
+.code-warn{border-color:var(--warn);color:var(--warn);background:#faf0e4}
+.code-err{border-color:var(--err);color:var(--err);background:#f7e7e4}
+.code-muted{color:var(--muted)}
+.curd-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.detail-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf8}
+.detail-item .k{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.detail-item .v{font-size:14px;font-weight:600;word-break:break-all}
+.reject-reason{grid-column:1/-1;border-left:4px solid var(--err);background:#f7e7e4;border-radius:8px;padding:10px 12px;font-size:13px;white-space:pre-wrap}
+.reject-reason.ok{border-left-color:var(--ok);background:#eef3e6}
+.water-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:end;grid-column:1/-1}
+.water-actions button{padding:10px 16px}
+.inline-label{flex-direction:row;align-items:center;gap:6px;font-size:13px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.review-link{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--accent);padding:5px 10px;border-radius:8px}
+.count-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf8;text-align:center}
+.tile .n{font-size:24px;font-weight:800;display:block}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile.t-red .n{color:var(--err)}
+.tile.t-warn .n{color:var(--warn)}
+.tile.t-ok .n{color:var(--ok)}
+.surface-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.surface-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fffdf8}
+.surface-card h3{margin:0 0 8px;font-size:14px}
+.findings-list{margin:0;padding-left:18px;font-size:13px}
+.findings-list li{margin:4px 0}
+.clickable-row{cursor:pointer}
+.clickable-row:hover{background:#00000008}
+.row-selected{background:#8a6a4522!important}
+.section-sub{font-size:13px;color:var(--muted);margin:6px 0 10px}

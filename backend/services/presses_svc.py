@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services import water_sync
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -100,6 +101,41 @@ def page_bundle() -> dict[str, Any]:
         "note": "压榨成型写口只服务本工序；下游可读须走 cave_gate 联读。",
         "key_field": "press_no",
     }
+
+
+# ==================== cheesecave-12 · 压榨目标含水引用（只读核对，无假绿写口） ====================
+
+def target_readiness(item_id: int) -> dict[str, Any]:
+    """压榨成型侧「目标含水引用」就绪度。
+
+    绿/红只由 curd_cut.water_pct 与本 press_form.target_water_pct/rev 的跨表
+    实时对账决定；状态流转（如推到「已完成/待压」）不会、也不允许把未刷目标
+    刷成可压绿。目标引用只能由凝乳改水同事务双写或凭证升正刷新。
+    """
+    press = get_item(item_id)
+    if not press:
+        raise ValueError("压榨记录不存在")
+    curd = water_sync.get_curd_by_no(str(press.get("curd_no") or ""))
+    verdict = water_sync.evaluate(curd, [press])
+    return {
+        "press_id": item_id,
+        "press_no": press.get("press_no"),
+        "curd_no": press.get("curd_no"),
+        "press_status": press.get("status"),
+        "target_water_pct": press.get("target_water_pct"),
+        "target_sync_rev": int(press.get("target_sync_rev") or 0),
+        "target_sync_code": press.get("target_sync_code"),
+        "curd_water_pct": (curd or {}).get("water_pct"),
+        "curd_water_rev": int((curd or {}).get("water_rev") or 0),
+        "green": bool(verdict["green"]),
+        "ok": bool(verdict["ok"]),
+        "code": verdict["code"],
+        "reason": verdict["reason"],
+    }
+
+
+def list_target_readiness() -> list[dict[str, Any]]:
+    return [target_readiness(r["id"]) for r in list_items(500)]
 
 
 def cheesecave_check_01() -> str:

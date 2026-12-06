@@ -3,6 +3,7 @@
 from __future__ import annotations
 from typing import Any
 from db import connect
+from services import water_sync
 
 
 def snapshot(ref: str = "") -> dict[str, Any]:
@@ -31,10 +32,37 @@ def snapshot(ref: str = "") -> dict[str, Any]:
         "ref": ref,
         "pages": out,
         "rules": rules_bundle(),
+        "water_sync": water_sync_gate(),
         "readiness": {
             "summary_zh": "联读齐套概览（基线占位，功能题再钉门闩）",
             "checks": checks,
         },
+    }
+
+
+def water_sync_gate() -> dict[str, Any]:
+    """含水联引门闩总闸：汇总 curds_svc / presses_svc / cave_gate 三面实时判定。
+
+    三个面各自从 curd_cut↔press_form 跨表对账，不存在单点绿色标记；
+    只半修 curds 时 presses_svc 与本闸仍为红。
+    """
+    rep = water_sync.reconcile_all()
+    return {
+        "green": rep["green"],
+        "ok": rep["ok"],
+        "code": rep["code"],
+        "generated_at": rep["generated_at"],
+        "summary_zh": (
+            f"含水目标账实对账：红项 {rep['counts']['red']}"
+            f"（缺刷 {rep['counts']['missing_refresh']} / 目标旧 {rep['counts']['target_stale']}）；"
+            f"待升正改水凭证 {rep['counts']['vouchers_pending']} 张"
+        ),
+        "counts": rep["counts"],
+        "surfaces": rep["surfaces"],
+        "findings": rep["findings"],
+        "curds": rep["curds"],
+        "presses": rep["presses"],
+        "vouchers_pending": rep["vouchers_pending"],
     }
 
 
@@ -48,6 +76,23 @@ def triage() -> dict[str, Any]:
     for e in all_rule_entries():
         if e.get("status") in {"草稿", "试焙", "试煮", "试凝", "试拆", "试配", "失败"}:
             items.append({"kind": "规则提示", "ref": e["slug"], "text": e["hint"]})
+    # 含水联引红项与待升正凭证进全站阻断队列（只读提示，不提供改水写口）
+    ws_gate = snap.get("water_sync") or {}
+    for f in ws_gate.get("findings", []):
+        items.append({
+            "kind": "含水联引",
+            "ref": str(f.get("ref") or f.get("curd_no") or ""),
+            "text": f"[{f.get('code')}] {f.get('detail')}",
+        })
+    for v in ws_gate.get("vouchers_pending", []):
+        items.append({
+            "kind": "改水凭证",
+            "ref": str(v.get("voucher_no") or ""),
+            "text": (
+                f"[{water_sync.CODE_VOUCHER_PENDING}] 凝乳 {v.get('curd_no')} 改水意图 "
+                f"{v.get('old_water_pct')}→{v.get('new_water_pct')}% 待升正（正式零改）"
+            ),
+        })
     return {"count": len(items), "items": items}
 
 

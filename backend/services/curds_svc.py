@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services import water_sync
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -100,6 +101,61 @@ def page_bundle() -> dict[str, Any]:
         "note": "凝乳切割写口只服务本工序；下游可读须走 cave_gate 联读。",
         "key_field": "curd_no",
     }
+
+
+# ==================== cheesecave-12 · 含水联引双写（curd_cut ↔ press_form） ====================
+
+def _maybe_int(v: Any) -> int | None:
+    if v is None or v == "":
+        return None
+    return int(v)
+
+
+def set_water(item_id: int, water_pct: Any, actor: str, *, base_rev: Any = None,
+              mode: str = "atomic", idempotency_key: str | None = None) -> dict[str, Any]:
+    """凝乳切割页改含水的唯一正式写口。
+
+    甲案（默认 atomic）：同事务写凝乳含水并刷新压榨目标引用；缺刷整笔回滚、
+    正式零改，抛 water_sync.WaterSyncError(code=CC-WATER-REFRESH-MISSING)。
+    mode='voucher' 走乙案旁路凭证。
+    """
+    return water_sync.change_curd_water(
+        item_id, water_pct, actor or "system",
+        base_rev=_maybe_int(base_rev), mode=mode or "atomic",
+        idempotency_key=idempotency_key,
+    )
+
+
+def create_water_voucher(item_id: int, water_pct: Any, actor: str, *, reason: str = "",
+                         idempotency_key: str | None = None) -> dict[str, Any]:
+    """乙案：改水意图物化进凭证表，凝乳正式含水零改，待升正。"""
+    return water_sync.create_water_voucher(
+        item_id, water_pct, actor or "system", reason=reason or "",
+        idempotency_key=idempotency_key,
+    )
+
+
+def promote_water_voucher(voucher_id: int, actor: str) -> dict[str, Any]:
+    """乙案升正：同事务双写新目标集合，旧目标进只读归档。"""
+    return water_sync.promote_voucher(voucher_id, actor or "system")
+
+
+def list_water_vouchers(status: str | None = None) -> list[dict[str, Any]]:
+    return water_sync.list_vouchers(status=status)
+
+
+def list_target_archive(press_id: int | None = None) -> list[dict[str, Any]]:
+    return water_sync.list_archive(press_id=press_id)
+
+
+def water_sync_status(item_id: int) -> dict[str, Any]:
+    """凝乳详情侧联引判定：列表徽标 / 详情拒因 / 进度条同码的来源。"""
+    return water_sync.reconcile_curd(item_id)
+
+
+def water_reconcile() -> dict[str, Any]:
+    """复核附页：含水目标账实对账，跨表双写核对。"""
+    return water_sync.reconcile_all()
 
 
 def cheesecave_check_01() -> str:

@@ -10,14 +10,34 @@
   <div class="page-main main-pad">
 
     <header>
-      <h1>压榨成型</h1>
+      <h1>压榨成型 · 目标含水引用</h1>
       <p class="muted">鲜奶收罐 → 凝乳切割 → 压榨成型 → 盐渍 → 上架入窖 → 翻转巡检 → 成熟终点 → 出窖封箱</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- 压榨侧独立对账面：只读实时判定，不存在「一键刷绿」写口 -->
+    <section class="card water-card">
+      <div class="card-head">
+        <h2>压榨目标含水就绪度（presses_svc 独立面 · 只读）</h2>
+        <button type="button" id="btn-readiness-refresh" class="btn-secondary">重新对账</button>
+      </div>
+      <div id="press-water-progress" class="water-progress wp-idle">
+        <div class="wp-track"><div class="wp-fill" style="width:0%"></div></div>
+        <div class="wp-meta"><span class="code-chip code-muted">未判定</span><span class="wp-text">加载目标引用对账…</span></div>
+      </div>
+      <p class="section-sub">
+        绿/红只由 <code>press_form.target_water_pct / target_sync_rev</code> 与
+        <code>curd_cut.water_pct / water_rev</code> 跨表实时比对决定；把压榨状态推进到「已完成」
+        不会把未刷新的旧目标刷成可压绿。目标引用只能由凝乳改水同事务双写或乙案凭证升正刷新。
+      </p>
+      <div id="press-readiness" class="table-scroll"><p class="muted">加载中…</p></div>
+      <p style="margin-bottom:0"><a class="review-link" href="/review.html">前往复核附页核联引 →</a></p>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
-      <div id="data-table"></div>
+      <div id="data-table" class="table-scroll"></div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>
@@ -48,7 +68,7 @@
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
-  <nav class="nav-bottom"><span class="brand">奶酪成熟窖</span><a href="/milks.html">鲜奶收罐</a><a href="/curds.html">凝乳切割</a><a href="/presses.html" class="active">压榨成型</a><a href="/brines.html">盐渍</a><a href="/racks.html">上架入窖</a><a href="/flips.html">翻转巡检</a><a href="/ripenings.html">成熟终点</a><a href="/crates.html">出窖封箱</a><button type="button" id="btn-logout">退出登录</button></nav>
+  <nav class="nav-bottom"><span class="brand">奶酪成熟窖</span><a href="/milks.html">鲜奶收罐</a><a href="/curds.html">凝乳切割</a><a href="/presses.html" class="active">压榨成型</a><a href="/brines.html">盐渍</a><a href="/racks.html">上架入窖</a><a href="/flips.html">翻转巡检</a><a href="/ripenings.html">成熟终点</a><a href="/crates.html">出窖封箱</a><a href="/review.html" class="review-nav">复核附页</a><button type="button" id="btn-logout">退出登录</button></nav>
   <script src="/static/js/common.js"></script>
   <script src="/static/js/pages/presses.js"></script>
 </body>
